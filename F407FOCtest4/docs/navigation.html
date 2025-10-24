@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F407FOCtest4 文档导航中心</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.3em;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+        
+        .version-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            backdrop-filter: blur(5px);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+        
+        .quick-start {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .quick-start h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        
+        .path-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .path-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            border-left: 5px solid;
+            transition: all 0.3s ease;
+        }
+        
+        .path-card.beginner {
+            border-color: #28a745;
+        }
+        
+        .path-card.developer {
+            border-color: #007bff;
+        }
+        
+        .path-card.researcher {
+            border-color: #6f42c1;
+        }
+        
+        .path-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .path-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .path-steps {
+            list-style: none;
+            margin: 15px 0;
+        }
+        
+        .path-steps li {
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .path-steps li::before {
+            content: "▶";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+        }
+        
+        .doc-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .doc-section {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .doc-section:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .section-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .section-header .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .section-header h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        
+        .section-content {
+            padding: 30px;
+        }
+        
+        .file-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        
+        .file-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .file-item .icon {
+            margin-right: 15px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+        
+        .file-info h4 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .file-info p {
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9em;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .stats {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 40px;
+            text-align: center;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5em;
+            }
+            
+            .doc-sections {
+                grid-template-columns: 1fr;
+            }
+            
+            .path-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-start {
+                padding: 25px;
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeInUp 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <header class="header fade-in">
+        <h1><i class="fas fa-book-open"></i> F407FOCtest4 文档中心</h1>
+        <p>STM32F407双路FOC电机控制系统 - 完整技术文档和学习资源</p>
+        <span class="version-badge">
+            <i class="fas fa-tag"></i> 版本 2024.12
+        </span>
+    </header>
+
+    <div class="container">
+        <div class="quick-start fade-in">
+            <h2><i class="fas fa-rocket"></i> 快速开始</h2>
+            <p>根据您的角色选择合适的学习路径，快速找到需要的资源和信息。</p>
+            
+            <div class="path-cards">
+                <div class="path-card beginner">
+                    <h3><i class="fas fa-graduation-cap"></i> 新手入门</h3>
+                    <p>适合初次接触FOC算法的学习者</p>
+                    <ul class="path-steps">
+                        <li>浏览项目概况了解系统</li>
+                        <li>学习FOC算法基础理论</li>
+                        <li>深入技术文档细节</li>
+                    </ul>
+                </div>
+                
+                <div class="path-card developer">
+                    <h3><i class="fas fa-code"></i> 开发工程师</h3>
+                    <p>需要进行二次开发或系统集成</p>
+                    <ul class="path-steps">
+                        <li>查阅技术架构和API文档</li>
+                        <li>使用网页界面快速导航</li>
+                        <li>参考算法实现和优化</li>
+                    </ul>
+                </div>
+                
+                <div class="path-card researcher">
+                    <h3><i class="fas fa-microscope"></i> 研究学者</h3>
+                    <p>进行算法研究或学术分析</p>
+                    <ul class="path-steps">
+                        <li>系统学习理论和数学基础</li>
+                        <li>深入研究实现细节</li>
+                        <li>结合实际项目进行验证</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="doc-sections">
+            <div class="doc-section fade-in">
+                <div class="section-header">
+                    <i class="fas fa-book icon"></i>
+                    <h2>技术参考资料</h2>
+                    <p>详细的API文档和系统说明</p>
+                </div>
+                <div class="section-content">
+                    <ul class="file-list">
+                        <li class="file-item">
+                            <i class="fas fa-file-alt icon"></i>
+                            <div class="file-info">
+                                <h4>project_documentation.md</h4>
+                                <p>完整的项目技术文档，包含API、配置和调试指南</p>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="action-buttons">
+                        <a href="./01_reference/project_documentation.md" class="btn btn-primary">
+                            <i class="fas fa-eye"></i> 查看文档
+                        </a>
+                        <a href="./01_reference/" class="btn btn-secondary">
+                            <i class="fas fa-folder"></i> 浏览目录
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="doc-section fade-in">
+                <div class="section-header">
+                    <i class="fas fa-graduation-cap icon"></i>
+                    <h2>学习教程</h2>
+                    <p>系统化的FOC算法学习指南</p>
+                </div>
+                <div class="section-content">
+                    <ul class="file-list">
+                        <li class="file-item">
+                            <i class="fas fa-book-open icon"></i>
+                            <div class="file-info">
+                                <h4>foc_algorithm_learning_guide.md</h4>
+                                <p>8周系统化学习计划，从理论到实践全面掌握</p>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="action-buttons">
+                        <a href="./02_learning/foc_algorithm_learning_guide.md" class="btn btn-primary">
+                            <i class="fas fa-play"></i> 开始学习
+                        </a>
+                        <a href="./02_learning/" class="btn btn-secondary">
+                            <i class="fas fa-info"></i> 查看说明
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="doc-section fade-in">
+                <div class="section-header">
+                    <i class="fas fa-desktop icon"></i>
+                    <h2>网页界面</h2>
+                    <p>现代化的交互式文档界面</p>
+                </div>
+                <div class="section-content">
+                    <ul class="file-list">
+                        <li class="file-item">
+                            <i class="fas fa-home icon"></i>
+                            <div class="file-info">
+                                <h4>index.html</h4>
+                                <p>项目主页面，系统架构和代码展示</p>
+                            </div>
+                        </li>
+                        <li class="file-item">
+                            <i class="fas fa-chalkboard-teacher icon"></i>
+                            <div class="file-info">
+                                <h4>foc_learning_guide.html</h4>
+                                <p>交互式学习界面，支持进度跟踪</p>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="action-buttons">
+                        <a href="./03_web_interface/index.html" class="btn btn-primary">
+                            <i class="fas fa-external-link-alt"></i> 打开主页
+                        </a>
+                        <a href="./03_web_interface/foc_learning_guide.html" class="btn btn-primary">
+                            <i class="fas fa-graduation-cap"></i> 学习界面
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats fade-in">
+            <h2><i class="fas fa-chart-bar"></i> 文档统计</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">文档文件</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">分类目录</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">学习周期</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">100+</div>
+                    <div class="stat-label">代码示例</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p><i class="fas fa-heart"></i> 用心打造的技术文档 | 让FOC算法学习更简单高效</p>
+        <p>最后更新：2024年12月 | 持续完善中...</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 添加页面加载动画
+            const elements = document.querySelectorAll('.fade-in');
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+
+            elements.forEach(element => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(30px)';
+                element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(element);
+            });
+
+            // 添加点击统计
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(button => {
+                button.addEventListener('click', function() {
+                    console.log('文档访问:', this.href);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

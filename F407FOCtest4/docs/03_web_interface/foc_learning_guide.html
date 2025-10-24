@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STM32 FOC算法学习指南</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.7;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏样式 */
+        .sidebar {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        
+        .sidebar h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5em;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+        }
+        
+        .sidebar li {
+            margin: 8px 0;
+        }
+        
+        .sidebar a {
+            display: block;
+            padding: 10px 15px;
+            color: #555;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+        
+        .sidebar a:hover, .sidebar a.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .sidebar a i {
+            margin-right: 8px;
+            width: 16px;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            margin-left: 320px;
+            padding: 30px;
+            width: calc(100% - 320px);
+            background: white;
+            min-height: 100vh;
+            border-radius: 15px 0 0 15px;
+        }
+        
+        /* 英雄区域 */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            margin: -30px -30px 40px -30px;
+            border-radius: 15px 0 0 0;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .hero p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .hero .badges {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        /* 内容样式 */
+        h1, h2, h3, h4 {
+            color: #2c3e50;
+            margin: 30px 0 20px 0;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            font-size: 2em;
+            color: #667eea;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            font-size: 1.5em;
+            color: #764ba2;
+        }
+        
+        h4 {
+            font-size: 1.2em;
+            color: #667eea;
+        }
+        
+        /* 信息框样式 */
+        .info-box, .warning-box, .success-box, .tip-box {
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border-left: 5px solid;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            color: #0d47a1;
+        }
+        
+        .warning-box {
+            background: #fff3e0;
+            border-color: #ff9800;
+            color: #e65100;
+        }
+        
+        .success-box {
+            background: #e8f5e8;
+            border-color: #4caf50;
+            color: #1b5e20;
+        }
+        
+        .tip-box {
+            background: #f3e5f5;
+            border-color: #9c27b0;
+            color: #4a148c;
+        }
+        
+        /* 代码样式 */
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Fira Code", "Consolas", monospace;
+            font-size: 0.9em;
+            color: #e91e63;
+        }
+        
+        pre {
+            background: #1e1e1e;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        
+        /* 表格样式 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        /* 列表样式 */
+        ul, ol {
+            padding-left: 30px;
+            margin: 15px 0;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        /* 卡片网格 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+        }
+        
+        .card h3 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        
+        .card .icon {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        /* 进度指示器 */
+        .progress-container {
+            background: #f0f0f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .progress-item {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+        }
+        
+        .progress-item input[type="checkbox"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+        
+        .progress-item label {
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        /* 数学公式样式 */
+        .math-formula {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            margin: 15px 0;
+            font-family: "Times New Roman", serif;
+            text-align: center;
+        }
+        
+        /* 流程图样式 */
+        .flowchart {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin: 20px 0;
+            text-align: center;
+            font-family: monospace;
+        }
+        
+        /* 滚动到顶部按钮 */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .scroll-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .scroll-top:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 15px;
+            }
+            
+            .hero {
+                margin: -15px -15px 20px -15px;
+                padding: 40px 20px;
+            }
+            
+            .hero h1 {
+                font-size: 2em;
+            }
+            
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 动画效果 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        /* 代码复制按钮 */
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        .copy-btn:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="sidebar">
+            <h2><i class="fas fa-graduation-cap"></i> FOC学习指南</h2>
+            <ul>
+                <li><a href="#theory"><i class="fas fa-book"></i> 基础理论</a></li>
+                <li><a href="#math"><i class="fas fa-calculator"></i> 数学基础</a></li>
+                <li><a href="#architecture"><i class="fas fa-sitemap"></i> STM32架构</a></li>
+                <li><a href="#algorithms"><i class="fas fa-code"></i> 核心算法</a></li>
+                <li><a href="#pid"><i class="fas fa-sliders-h"></i> PID控制</a></li>
+                <li><a href="#svpwm"><i class="fas fa-wave-square"></i> SVPWM调制</a></li>
+                <li><a href="#sensors"><i class="fas fa-sensor"></i> 传感器系统</a></li>
+                <li><a href="#practice"><i class="fas fa-tools"></i> 实战案例</a></li>
+                <li><a href="#debug"><i class="fas fa-bug"></i> 调试优化</a></li>
+                <li><a href="#resources"><i class="fas fa-link"></i> 学习资源</a></li>
+                <li><a href="#checklist"><i class="fas fa-check-square"></i> 学习清单</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <div class="hero">
+                <h1><i class="fas fa-rocket"></i> STM32 FOC算法学习指南</h1>
+                <p>从零开始掌握磁场定向控制算法，成为电机控制专家！</p>
+                <div class="badges">
+                    <span class="badge"><i class="fas fa-microchip"></i> STM32F407</span>
+                    <span class="badge"><i class="fas fa-cog"></i> FOC算法</span>
+                    <span class="badge"><i class="fas fa-chart-line"></i> 三环控制</span>
+                    <span class="badge"><i class="fas fa-bolt"></i> SVPWM</span>
+                </div>
+            </div>
+
+            <section id="theory" class="fade-in-up">
+                <h2><i class="fas fa-lightbulb"></i> FOC算法基础理论</h2>
+                
+                <div class="info-box">
+                    <h4><i class="fas fa-info-circle"></i> 什么是FOC？</h4>
+                    <p><strong>FOC (Field Oriented Control)</strong> 磁场定向控制，又称矢量控制，是现代交流电机控制的核心技术。</p>
+                </div>
+
+                <h3>🔍 FOC的本质</h3>
+                <p>FOC的核心思想是将<strong>复杂的三相交流系统</strong>转换为<strong>简单的直流系统</strong>来控制：</p>
+                
+                <div class="flowchart">
+                    三相交流电机 → 坐标变换 → 等效直流电机 → 简单控制
+                </div>
+
+                <h3>⭐ FOC的优势</h3>
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="icon"><i class="fas fa-tachometer-alt"></i></div>
+                        <h3>高效率</h3>
+                        <p>能效比可达95%以上，显著降低能耗</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon"><i class="fas fa-crosshairs"></i></div>
+                        <h3>高精度</h3>
+                        <p>位置控制精度可达0.1°，满足精密应用</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon"><i class="fas fa-volume-mute"></i></div>
+                        <h3>低噪音</h3>
+                        <p>电流谐波小，运行平稳安静</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon"><i class="fas fa-arrows-alt-h"></i></div>
+                        <h3>宽调速范围</h3>
+                        <p>1:10000的调速比，适应性强</p>
+                    </div>
+                </div>
+
+                <h3>📊 FOC vs 传统控制对比</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>特性</th>
+                            <th>传统六步换相</th>
+                            <th>FOC控制</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>控制精度</td>
+                            <td>低</td>
+                            <td><strong>高</strong></td>
+                        </tr>
+                        <tr>
+                            <td>运行噪音</td>
+                            <td>大</td>
+                            <td><strong>小</strong></td>
+                        </tr>
+                        <tr>
+                            <td>效率</td>
+                            <td>85%</td>
+                            <td><strong>95%+</strong></td>
+                        </tr>
+                        <tr>
+                            <td>启动转矩</td>
+                            <td>低</td>
+                            <td><strong>高</strong></td>
+                        </tr>
+                        <tr>
+                            <td>算法复杂度</td>
+                            <td>简单</td>
+                            <td>复杂</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="math" class="fade-in-up">
+                <h2><i class="fas fa-calculator"></i> 数学基础与坐标变换</h2>
+                
+                <div class="tip-box">
+                    <h4><i class="fas fa-compass"></i> 坐标系统概述</h4>
+                    <p>FOC算法涉及三个关键坐标系的变换：</p>
+                    <div class="flowchart">
+                        ABC三相坐标系 → αβ两相静止坐标系 → dq两相旋转坐标系
+                    </div>
+                </div>
+
+                <h3>1️⃣ Clarke变换 (3s/2s变换)</h3>
+                
+                <h4>数学公式</h4>
+                <div class="math-formula">
+                    <p>将三相静止坐标系转换为两相静止坐标系：</p>
+                    <pre>
+[iα]   [  1     -1/2    -1/2  ] [ia]
+[iβ] = [  0    √3/2   -√3/2  ] [ib]
+[i0]   [1/2     1/2     1/2  ] [ic]
+                    </pre>
+                </div>
+
+                <h4>代码实现（等幅值变换）</h4>
+                <pre><code class="language-c">void Clarke_Transform(float32_t iu, float32_t iv, float32_t iw, 
+                      float32_t* i_alpha, float32_t* i_beta) {
+    // 等幅值变换公式
+    *i_alpha = iu;
+    *i_beta = -(iu + 2 * iw) * (1/√3);
+}</code></pre>
+
+                <div class="success-box">
+                    <h4><i class="fas fa-star"></i> Clarke变换的物理意义</h4>
+                    <ul>
+                        <li><strong>消除三相的相互耦合</strong></li>
+                        <li><strong>从3D空间投影到2D平面</strong></li>
+                        <li><strong>保持功率不变</strong></li>
+                    </ul>
+                </div>
+
+                <h3>2️⃣ Park变换 (2s/2r变换)</h3>
+                
+                <h4>数学公式</h4>
+                <div class="math-formula">
+                    <p>将两相静止坐标系转换为两相旋转坐标系：</p>
+                    <pre>
+[id]   [cos(θ)   sin(θ) ] [iα]
+[iq] = [-sin(θ)  cos(θ)] [iβ]
+                    </pre>
+                </div>
+
+                <h4>代码实现</h4>
+                <pre><code class="language-c">void Park_Transform(float32_t ialpha, float32_t ibeta, float32_t eAngle,
+                    float32_t* id, float32_t* iq) {
+    float32_t sinTheta = arm_sin_f32_tab(eAngle);  // 查表提高效率
+    float32_t cosTheta = arm_cos_f32_tab(eAngle);
+    
+    *id = ialpha * cosTheta + ibeta * sinTheta;      // d轴电流（励磁电流）
+    *iq = ialpha * (-sinTheta) + ibeta * cosTheta;   // q轴电流（转矩电流）
+}</code></pre>
+
+                <div class="success-box">
+                    <h4><i class="fas fa-magic"></i> Park变换的物理意义</h4>
+                    <ul>
+                        <li><strong>将交流量变为直流量</strong></li>
+                        <li><strong>d轴控制磁场强度（励磁）</strong></li>
+                        <li><strong>q轴控制转矩输出</strong></li>
+                        <li><strong>实现解耦控制</strong></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="algorithms" class="fade-in-up">
+                <h2><i class="fas fa-code"></i> 核心算法详解</h2>
+                
+                <h3>🔄 FOC控制流程</h3>
+                
+                <h4>1️⃣ 传感器数据采集</h4>
+                <pre><code class="language-c">// 编码器角度读取（支持双编码器）
+if (M0_EncoderType == ENCODER_AS5600) {
+    I2C1_AS5600_GetAngle();           // I2C读取AS5600
+    rawAngle = Sensor0.rawAngle;
+} else {
+    SPI2_AS5047P_GetAngle();          // SPI读取AS5047
+    rawAngle = Sensor2.rawAngle;
+}
+
+// 电流采样（三相电流重构）
+M0_Curs.iu = (ADC_Value1 - offset1) * current_scale;
+M0_Curs.iw = (ADC_Value2 - offset2) * current_scale;
+M0_Curs.iv = -(M0_Curs.iu + M0_Curs.iw);</code></pre>
+
+                <h4>2️⃣ 电角度计算</h4>
+                <pre><code class="language-c">float32_t M0_GetElectric_Angle(float32_t rawAngle) {
+    // 机械角度转电角度：θe = θm × 极对数
+    float32_t mechanicalAngle = rawAngle * (2 * PI / 4096);  // AS5600: 12位
+    float32_t electricalAngle = mechanicalAngle * M0_PolePairs;
+    
+    // 加入零点补偿
+    electricalAngle -= M0_Motor.zeroAngle;
+    
+    // 角度归一化到[0, 2π]
+    return Normalize_Angle(electricalAngle);
+}</code></pre>
+
+                <h4>3️⃣ 完整控制流程</h4>
+                <pre><code class="language-c">void M0_CurLoop(void) {
+    float32_t eAngle = M0_GetElectric_Angle(rawAngle);
+    
+    // Step 1: Clarke变换 ABC → αβ
+    Clarke_Transform(M0_Curs.iu, M0_Curs.iv, M0_Curs.iw, 
+                     &M0_Curs.ialpha, &M0_Curs.ibeta);
+    
+    // Step 2: Park变换 αβ → dq
+    Park_Transform(M0_Curs.ialpha, M0_Curs.ibeta, eAngle,
+                   &M0_Curs.id, &M0_Curs.iq);
+    
+    // Step 3: PID调节
+    M0_Curs.Uq = PID(&M0_iq_pid, M0_Curs.iqr, M0_Curs.iq);
+    M0_Curs.Ud = PID(&M0_id_pid, M0_Curs.idr, M0_Curs.id);
+    
+    // Step 4: SVPWM输出
+    SetSVPWM(M0_Motor.motorNum, M0_Curs.Uq, M0_Curs.Ud, eAngle);
+}</code></pre>
+            </section>
+
+            <section id="checklist" class="fade-in-up">
+                <h2><i class="fas fa-check-square"></i> 学习检查清单</h2>
+                
+                <div class="progress-container">
+                    <h3>✅ 理论基础 (第1-2周)</h3>
+                    <div class="progress-item">
+                        <input type="checkbox" id="theory1">
+                        <label for="theory1">理解FOC的基本原理和优势</label>
+                    </div>
+                    <div class="progress-item">
+                        <input type="checkbox" id="theory2">
+                        <label for="theory2">掌握Clarke/Park变换的数学推导</label>
+                    </div>
+                    <div class="progress-item">
+                        <input type="checkbox" id="theory3">
+                        <label for="theory3">了解SVPWM的工作原理</label>
+                    </div>
+                    <div class="progress-item">
+                        <input type="checkbox" id="theory4">
+                        <label for="theory4">学会dq坐标系的物理意义</label>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <h3>✅ 算法实现 (第3-4周)</h3>
+                    <div class="progress-item">
+                        <input type="checkbox" id="algo1">
+                        <label for="algo1">能够手写Clarke/Park变换代码</label>
+                    </div>
+                    <div class="progress-item">
+                        <input type="checkbox" id="algo2">
+                        <label for="algo2">理解PID控制器的参数调整方法</label>
+                    </div>
+                    <div class="progress-item">
+                        <input type="checkbox" id="algo3">
+                        <label for="algo3">掌握SVPWM的扇区判断和时间计算</label>
+                    </div>
+                    <div class="progress-item">
+                        <input type="checkbox" id="algo4">
+                        <label for="algo4">了解电角度和机械角度的转换</label>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <h3>✅ 硬件接口 (第5-6周)</h3>
+                    <div class="progress-item">
+                        <input type="checkbox" id="hw1">
+                        <label for="hw1">熟悉STM32的PWM和ADC配置</label>
+                    </div>
+                    <div class="progress-item">
+                        <input type="checkbox" id="hw2">
+                        <label for="hw2">理解编码器的工作原理和接口</label>
+                    </div>
+                    <div class="progress-item">
+                        <input type="checkbox" id="hw3">
+                        <label for="hw3">掌握电流采样电路的设计要点</label>
+                    </div>
+                    <div class="progress-item">
+                        <input type="checkbox" id="hw4">
+                        <label for="hw4">能够进行硬件调试和故障排除</label>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <h3>✅ 系统集成 (第7-8周)</h3>
+                    <div class="progress-item">
+                        <input type="checkbox" id="sys1">
+                        <label for="sys1">能够搭建完整的FOC控制系统</label>
+                    </div>
+                    <div class="progress-item">
+                        <input type="checkbox" id="sys2">
+                        <label for="sys2">掌握三环控制的参数整定方法</label>
+                    </div>
+                    <div class="progress-item">
+                        <input type="checkbox" id="sys3">
+                        <label for="sys3">理解实时控制的时序要求</label>
+                    </div>
+                    <div class="progress-item">
+                        <input type="checkbox" id="sys4">
+                        <label for="sys4">具备系统性能优化的能力</label>
+                    </div>
+                </div>
+            </section>
+
+            <section id="resources" class="fade-in-up">
+                <h2><i class="fas fa-link"></i> 进阶学习资源</h2>
+                
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="icon"><i class="fas fa-book"></i></div>
+                        <h3>推荐书籍</h3>
+                        <ul>
+                            <li>《现代永磁同步电机控制原理及MATLAB仿真》</li>
+                            <li>《交流电机数字控制系统》</li>
+                            <li>《电机控制技术》</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="icon"><i class="fas fa-graduation-cap"></i></div>
+                        <h3>在线课程</h3>
+                        <ul>
+                            <li>Coursera: 电机驱动与控制</li>
+                            <li>edX: Power Electronics</li>
+                            <li>ST官方培训课程</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="icon"><i class="fas fa-tools"></i></div>
+                        <h3>开发工具</h3>
+                        <ul>
+                            <li>STM32CubeMX</li>
+                            <li>STM32CubeIDE</li>
+                            <li>ST Motor Control Workbench</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="icon"><i class="fas fa-project-diagram"></i></div>
+                        <h3>实践项目</h3>
+                        <ul>
+                            <li>单电机开环控制（入门）</li>
+                            <li>双电机FOC控制（进阶）</li>
+                            <li>无传感器控制（高级）</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <div class="success-box" style="margin-top: 40px;">
+                <h3><i class="fas fa-trophy"></i> 学习总结</h3>
+                <p>FOC控制算法是现代电机控制技术的核心，通过系统性学习，您将能够：</p>
+                <ul>
+                    <li>🎯 <strong>深入理解</strong>FOC算法的数学原理和物理本质</li>
+                    <li>⚡ <strong>熟练掌握</strong>STM32平台下的FOC算法实现</li>
+                    <li>🔧 <strong>具备能力</strong>进行系统调试、优化和故障排除</li>
+                    <li>🚀 <strong>打下基础</strong>进行更高级的电机控制算法研究</li>
+                </ul>
+                <p><strong>记住：理论与实践并重，多动手、多思考、多总结！</strong></p>
+            </div>
+        </main>
+    </div>
+
+    <button class="scroll-top" id="scrollTop">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script>
+        // 平滑滚动和导航高亮
+        document.addEventListener('DOMContentLoaded', function() {
+            const links = document.querySelectorAll('.sidebar a');
+            const sections = document.querySelectorAll('section');
+            const scrollTopBtn = document.getElementById('scrollTop');
+
+            // 导航点击事件
+            links.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetSection = document.getElementById(targetId);
+                    
+                    if (targetSection) {
+                        targetSection.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // 滚动事件处理
+            window.addEventListener('scroll', function() {
+                // 显示/隐藏滚动到顶部按钮
+                if (window.pageYOffset > 300) {
+                    scrollTopBtn.classList.add('visible');
+                } else {
+                    scrollTopBtn.classList.remove('visible');
+                }
+
+                // 更新活动导航链接
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 200) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                links.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${current}`) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+
+            // 滚动到顶部按钮点击事件
+            scrollTopBtn.addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+
+            // 复制代码功能
+            document.querySelectorAll('pre code').forEach((block) => {
+                const button = document.createElement('button');
+                button.className = 'copy-btn';
+                button.textContent = '复制';
+                
+                block.parentNode.style.position = 'relative';
+                block.parentNode.appendChild(button);
+                
+                button.addEventListener('click', () => {
+                    navigator.clipboard.writeText(block.textContent).then(() => {
+                        button.textContent = '已复制!';
+                        setTimeout(() => {
+                            button.textContent = '复制';
+                        }, 2000);
+                    });
+                });
+            });
+
+            // 学习清单进度保存
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                const savedState = localStorage.getItem(checkbox.id);
+                if (savedState === 'true') {
+                    checkbox.checked = true;
+                }
+
+                checkbox.addEventListener('change', function() {
+                    localStorage.setItem(this.id, this.checked);
+                });
+            });
+
+            // 页面加载动画
+            const elements = document.querySelectorAll('.fade-in-up');
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            elements.forEach(element => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(30px)';
+                element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(element);
+            });
+        });
+    </script>
+</body>
+</html>

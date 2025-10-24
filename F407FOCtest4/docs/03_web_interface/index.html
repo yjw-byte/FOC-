@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F407FOCtest4 双路FOC电机控制系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.7;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        #sidebar {
+            width: 320px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px 25px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        
+        #sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        #sidebar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        #sidebar::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+        
+        #sidebar .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        #sidebar .logo h2 {
+            font-size: 1.4em;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+        
+        #sidebar .logo p {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        #sidebar ul {
+            list-style: none;
+        }
+        
+        #sidebar ul li {
+            margin-bottom: 8px;
+        }
+        
+        #sidebar ul li a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #555;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        #sidebar ul li a i {
+            margin-right: 10px;
+            width: 16px;
+            text-align: center;
+        }
+        
+        #sidebar ul li a:hover {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: #fff;
+            transform: translateX(5px);
+        }
+        
+        #sidebar ul li a.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        #content {
+            margin-left: 340px;
+            padding: 40px 50px;
+            width: calc(100% - 340px);
+            background: #fff;
+            min-height: 100vh;
+            border-radius: 20px 0 0 20px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+        }
+        
+        .hero-section {
+            text-align: center;
+            padding: 60px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: -40px -50px 40px -50px;
+            color: white;
+            border-radius: 20px 0 0 0;
+        }
+        
+        .hero-section h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            border: none;
+            color: white;
+        }
+        
+        .hero-section p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .feature-card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            border: none;
+            font-size: 1.3em;
+        }
+        
+        h2, h3, h4 {
+            color: #2c3e50;
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+        
+        h2 {
+            font-size: 2.2em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+            position: relative;
+        }
+        
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+        
+        h3 {
+            font-size: 1.6em;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+        
+        h4 {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-top: 30px;
+        }
+        
+        code {
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-family: "Fira Code", "SFMono-Regular", Consolas, monospace;
+            font-size: 0.9em;
+            color: #e91e63;
+            border: 1px solid #dee2e6;
+        }
+        
+        pre {
+            background: #1a1a1a;
+            border-radius: 10px;
+            padding: 25px;
+            overflow-x: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        pre::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background: #2d2d2d;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        pre::after {
+            content: '● ● ●';
+            position: absolute;
+            top: 8px;
+            left: 15px;
+            color: #ff5f56;
+            font-size: 12px;
+        }
+        
+        pre code {
+            background: transparent;
+            padding: 0;
+            color: #f8f8f2;
+            border: none;
+            display: block;
+            margin-top: 15px;
+        }
+        
+        .architecture-diagram {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .tech-item {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .warning-box {
+            background: linear-gradient(45deg, #ff9a56, #ff6b6b);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .info-box {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .success-box {
+            background: linear-gradient(45deg, #43e97b, #38f9d7);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        ul, ol {
+            padding-left: 30px;
+            margin: 15px 0;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        th {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .scroll-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .scroll-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .scroll-to-top:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        @media (max-width: 768px) {
+            #sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            #sidebar.active {
+                transform: translateX(0);
+            }
+            
+            #content {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+            
+            .hero-section {
+                margin: -20px -20px 20px -20px;
+                padding: 40px 20px;
+            }
+            
+            .hero-section h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar">
+            <div class="logo">
+                <h2><i class="fas fa-cog"></i> F407FOC</h2>
+                <p>双路FOC电机控制系统</p>
+            </div>
+            
+            <ul>
+                <li><a href="#overview"><i class="fas fa-home"></i>项目概述</a></li>
+                <li><a href="#architecture"><i class="fas fa-sitemap"></i>系统架构</a></li>
+                <li><a href="#modules"><i class="fas fa-cube"></i>核心模块</a></li>
+                <ul style="margin-left: 20px;">
+                    <li><a href="#module-main"><i class="fas fa-microchip"></i>main.c 主控</a></li>
+                    <li><a href="#module-foc"><i class="fas fa-bolt"></i>FOC 算法</a></li>
+                    <li><a href="#module-encoder"><i class="fas fa-compass"></i>编码器驱动</a></li>
+                    <li><a href="#module-motor"><i class="fas fa-cogs"></i>电机控制</a></li>
+                    <li><a href="#module-filter"><i class="fas fa-filter"></i>数字滤波</a></li>
+                </ul>
+                <li><a href="#api"><i class="fas fa-code"></i>API参考</a></li>
+                <li><a href="#usage"><i class="fas fa-play-circle"></i>编译运行</a></li>
+                <li><a href="#performance"><i class="fas fa-chart-line"></i>性能指标</a></li>
+                <li><a href="#troubleshooting"><i class="fas fa-tools"></i>故障排除</a></li>
+            </ul>
+        </nav>
+
+        <main id="content">
+            <div class="hero-section">
+                <h1><i class="fas fa-rocket"></i> F407FOCtest4</h1>
+                <p>基于STM32F407的高性能双路FOC电机控制系统 - 专业级无刷电机控制解决方案</p>
+            </div>
+
+            <section id="overview">
+                <h2><i class="fas fa-info-circle"></i> 项目概述</h2>
+                
+                <p>本项目是一个基于 <strong>STM32F407VETx</strong> 微控制器的高性能双路无刷直流电机（BLDC）磁场定向控制（FOC）系统。该系统实现了同时独立控制两个电机，支持 <strong>AS5600</strong> (I2C接口) 和 <strong>AS5047</strong> (SPI接口) 两种高精度磁编码器，并可灵活混合使用。</p>
+                
+                <div class="info-box">
+                    <h4><i class="fas fa-lightbulb"></i> 项目技术亮点</h4>
+                    <ul>
+                        <li>采用先进的FOC控制算法，包含Clarke变换、Park变换和SVPWM技术</li>
+                        <li>实现电流环、速度环、位置环三重闭环控制</li>
+                        <li>支持多种编码器配置，系统会根据编码器类型自动调整PID参数</li>
+                        <li>集成完整的硬件监控系统，包括电压、温度、电流实时监测</li>
+                        <li>配备LCD显示屏实时展示系统状态和参数</li>
+                    </ul>
+                </div>
+
+                <h3><i class="fas fa-star"></i> 主要特性</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3><i class="fas fa-rocket"></i> 双路FOC控制</h3>
+                        <p>基于先进算法同时独立控制两个BLDC电机</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3><i class="fas fa-cogs"></i> 四种控制模式</h3>
+                        <p>开环、电流环、速度环、位置环可灵活切换</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3><i class="fas fa-microchip"></i> 智能编码器支持</h3>
+                        <p>为每个电机独立配置AS5600或AS5047，系统自动优化参数</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3><i class="fas fa-chart-line"></i> 实时系统监控</h3>
+                        <p>LCD显示电机速度、系统电压、NTC温度等关键参数</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3><i class="fas fa-layer-group"></i> 模块化架构</h3>
+                        <p>FOC算法、编码器驱动、PID控制器等完全解耦</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3><i class="fas fa-shield-alt"></i> 安全保护</h3>
+                        <p>包含零点校准、方向检测、电流限制等保护机制</p>
+                    </div>
+                </div>
+
+                <div class="tech-stack">
+                    <div class="tech-item">STM32F407VETx</div>
+                    <div class="tech-item">FOC算法</div>
+                    <div class="tech-item">AS5600/AS5047</div>
+                    <div class="tech-item">三重PID控制</div>
+                    <div class="tech-item">SVPWM调制</div>
+                    <div class="tech-item">实时监控</div>
+                </div>
+            </section>
+
+    <section id="architecture">
+        <h2>2. 系统架构</h2>
+        <p>系统硬件以STM32F407为核心，外接电机驱动器、两个BLDC电机、编码器、LCD显示屏、电源和温度传感器。</p>
+        <p>软件架构分为以下几个层次：</p>
+        <ul>
+            <li><strong>应用层 (<code>main.c</code>)</strong>: 负责整个系统的初始化、任务调度和用户交互逻辑。</li>
+            <li><strong>控制层 (<code>Hardware/</code>)</strong>: 实现FOC核心算法、PID控制、电机参数管理等。</li>
+            <li><strong>驱动层 (<code>Hardware/</code>)</strong>: 包含针对特定硬件（如AS5600, AS5047, LCD）的驱动程序。</li>
+            <li><strong>HAL/CMSIS层 (<code>Drivers/</code>)</strong>: ST官方提供的硬件抽象库和Cortex-M核心接口。</li>
+        </ul>
+        <div class="mermaid">
+            graph TD
+                A[STM32F407VETx] --> B{FOC Control};
+                A --> C{Peripheral Drivers};
+                
+                subgraph B [控制层]
+                    B1[FOC Algorithm]
+                    B2[PID Controllers]
+                    B3[Motor Management]
+                end
+            
+                subgraph C [驱动层]
+                    C1[AS5600/AS5047 Encoder]
+                    C2[LCD Display]
+                    C3[ADC/TIM/I2C/SPI]
+                end
+            
+                D[Motor 0] <--> B;
+                E[Motor 1] <--> B;
+                F[Encoder 0] <--> C1;
+                G[Encoder 1] <--> C1;
+                H[LCD] <--> C2;
+                I[Sensors] <--> C3;
+        </div>
+    </section>
+
+    <section id="modules">
+        <h2>3. 核心模块详解</h2>
+        <h3 id="module-main">3.1. <code>main.c</code> - 主程序</h3>
+        <p><code>main.c</code> 是系统的入口和总调度中心。</p>
+        <ul>
+            <li><strong><code>main()</code> 函数</strong>:
+                <ol>
+                    <li>调用 <code>HAL_Init()</code> 和 <code>SystemClock_Config()</code> 初始化MCU。</li>
+                    <li>调用 <code>MX_..._Init()</code> 函数族初始化所有由CubeMX配置的外设。</li>
+                    <li>调用 <code>Start()</code> 函数完成应用层和FOC核心的初始化。</li>
+                    <li>进入主循环 <code>while(1)</code>，在此循环中通过 <code>printf</code> 发送电机速度数据，用于调试。</li>
+                </ol>
+            </li>
+            <li><strong><code>Start()</code> 函数</strong>:
+                <ul>
+                    <li>初始化电机时钟 (<code>Motor_TIM18_Init()</code>) 和LCD。</li>
+                    <li>根据 <code>M0_EncoderType</code> 和 <code>M1_EncoderType</code> 的配置，初始化对应的编码器。</li>
+                    <li>初始化移动平均滤波器 (<code>MovingAvg_Init</code>) 用于平滑电压和温度读数。</li>
+                    <li>初始化并启动ADC。</li>
+                    <li>调用 <code>FOC_Init()</code> 初始化FOC控制系统。</li>
+                    <li>完成LCD的欢迎界面显示和背景绘制。</li>
+                    <li>启动所有必要的定时器和ADC转换。</li>
+                </ul>
+            </li>
+            <li><strong><code>HAL_TIM_PeriodElapsedCallback()</code> 中断服务函数</strong>:
+                <ul>
+                    <li><strong><code>TIM4</code></strong>: 定期读取ADC值，用于获取TFT滑动变阻器、电源电压和NTC温度，并更新PWM占空比。</li>
+                    <li><strong><code>TIM6</code></strong>: 定期刷新LCD显示内容，包括电压、温度、电机模式和速度等。</li>
+                    <li><strong><code>TIM7</code></strong>: 用于更新LED状态。</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3 id="module-foc">3.2. <code>FOC.c</code> / <code>FOC.h</code> - 磁场定向控制</h3>
+        <p>这是实现电机控制的核心模块。</p>
+        <ul>
+            <li><strong><code>FOC_Init()</code></strong>:
+                <ul>
+                    <li>初始化两个电机对象（<code>M0_Motor</code>, <code>M1_Motor</code>）。</li>
+                    <li>初始化电流、速度、位置环的PID控制器。<strong>关键点</strong>：根据为每个电机选择的编码器类型（AS5600或AS5047），加载不同的PID参数。</li>
+                    <li>执行ADC校准 (<code>Current_Init()</code>)。</li>
+                    <li>执行电机参数辨识：
+                        <ul>
+                            <li><code>Check_Zero_Angle()</code>: 通过给d轴施加电压，使电机转子对齐到固定位置，读取此时的编码器值作为电角度零点。</li>
+                            <li><code>Check_Dir()</code>: 判断电机旋转方向和编码器读数增减方向是否一致，如果不一致则进行标记。</li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+            <li><strong>坐标变换</strong>:
+                <ul>
+                    <li><code>Clarke_Transform()</code>: 将三相电流 (iu, iv, iw) 转换为两相静止坐标系 (α, β)。</li>
+                    <li><code>Park_Transform()</code>: 将 (α, β) 坐标系下的电流根据当前转子电角度，转换为旋转坐标系下的 (d, q) 轴电流。</li>
+                </ul>
+            </li>
+            <li><strong>控制环路</strong>:
+                <ul>
+                    <li><strong>电流环 (<code>M0_CurLoop</code>, <code>M1_CurLoop</code>)</strong>: FOC最内层的环路。通过PID控制器，调节 <code>Uq</code> 和 <code>Ud</code> 电压，使得 <code>Iq</code> 和 <code>Id</code> 电流精确跟踪目标值 <code>Iqr</code> 和 <code>Idr</code>。</li>
+                    <li><strong>速度环 (<code>M0_VelLoop</code>, <code>M1_VelLoop</code>)</strong>: 外层环路。输入为目标速度，输出为 <code>Iqr</code>（q轴目标电流）。</li>
+                    <li><strong>位置环 (<code>M0_PosLoop</code>, <code>M1_PosLoop</code>)</strong>: 最外层环路。输入为目标位置，输出为目标速度。</li>
+                </ul>
+            </li>
+            <li><strong><code>SetSVPWM()</code></strong>:
+                <ul>
+                    <li>接收 <code>Uq</code>, <code>Ud</code> 和电角度作为输入。</li>
+                    <li>执行反Park变换，得到 <code>Uα</code> 和 <code>Uβ</code>。</li>
+                    <li>调用 <code>CalculateSVPWM()</code> 计算SVPWM的三个比较值。</li>
+                    <li>将计算得到的PWM占空比设置到对应的TIM通道，驱动电机。</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3 id="module-encoder">3.3. <code>AS5600.c</code>/<code>.h</code> & <code>AS5047.c</code>/<code>.h</code> - 编码器驱动</h3>
+        <ul>
+            <li><strong><code>AS5600</code></strong>:
+                <ul>
+                    <li>使用 <strong>I2C</strong> 协议与STM32通信。</li>
+                    <li><code>AS5600_Init()</code>: 初始化I2C接口。</li>
+                    <li><code>I2C1_AS5600_GetAngle()</code> / <code>I2C2_AS5600_GetAngle()</code>: 读取指定总线上的AS5600编码器的原始角度值（0-4095）。</li>
+                    <li><code>AS5600_Get_Vel()</code>: 计算角速度。通过两次读取角度值和时间戳的差值来计算。</li>
+                </ul>
+            </li>
+            <li><strong><code>AS5047</code></strong>:
+                <ul>
+                    <li>使用 <strong>SPI</strong> 协议与STM32通信。</li>
+                    <li><code>AS5047P_Init()</code>: 初始化SPI接口。</li>
+                    <li><code>SPI2_AS5047P_GetAngle()</code> / <code>SPI3_AS5047P_GetAngle()</code>: 读取指定总线上的AS5047编码器的原始角度值。</li>
+                    <li><code>AS5047_Get_Vel()</code>: 计算角速度，原理同AS5600。</li>
+                </ul>
+            </li>
+        </ul>
+        <p>两个驱动都实现了多圈位置跟踪，通过检测角度值从 <code>2π</code> 到 <code>0</code> 或从 <code>0</code> 到 <code>2π</code> 的跳变来累加或累减圈数。</p>
+
+        <h3 id="module-motor">3.4. <code>Motor.h</code> - 电机数据结构</h3>
+        <p>定义了电机控制所需的核心数据结构。</p>
+        <ul>
+            <li><strong><code>MotorMode</code></strong>: 枚举类型，定义了四种工作模式。</li>
+            <li><strong><code>MotorControl</code></strong>: 结构体，用于存储当前电机的控制模式和目标值。</li>
+            <li><strong><code>Motor</code></strong>: 结构体，存储电机的物理参数，如极对数、旋转方向、零电角度等。</li>
+            <li><strong><code>CurrentLoop</code>, <code>VelLoop</code>, <code>PosLoop</code></strong>: 分别定义了电流、速度、位置环所需的目标值和反馈值变量。</li>
+        </ul>
+
+        <h3 id="module-filter">3.5. <code>Filter.c</code>/<code>.h</code> - 滤波器</h3>
+        <p>提供了一个简单的移动平均滤波器。</p>
+        <ul>
+            <li><strong><code>MovingAverageFilter</code></strong>: 结构体，包含一个动态分配的缓冲区、窗口大小和当前索引。</li>
+            <li><strong><code>MovingAvg_Init()</code></strong>: 初始化滤波器，分配内存。</li>
+            <li><strong><code>MovingAvg_Update()</code></strong>: 将新的采样值加入缓冲区，并返回滤波后的平均值。</li>
+        </ul>
+        <p>该滤波器在 <code>main.c</code> 中用于平滑电源电压和NTC温度的ADC读数。</p>
+    </section>
+
+    <section id="api">
+        <h2>4. API参考</h2>
+        <h3><code>FOC.h</code></h3>
+        <pre><code class="language-c">void FOC_Init(void);
+void SetSVPWM(float32_t motorNum, float32_t Uq, float32_t Ud, float32_t eAngle);
+void M0_OpeLoop(float32_t Target);
+void M0_CurLoop(void);
+void M0_VelLoop(void);
+void M0_PosLoop(void);
+</code></pre>
+
+        <h3><code>AS5600.h</code></h3>
+        <pre><code class="language-c">void AS5600_Init(void);
+uint8_t I2C1_AS5600_GetAngle(void);
+</code></pre>
+
+        <h3><code>AS5047.h</code></h3>
+        <pre><code class="language-c">void AS5047P_Init(void);
+void SPI2_AS5047P_GetAngle(void);
+</code></pre>
+
+        <h3><code>Filter.h</code></h3>
+        <pre><code class="language-c">void MovingAvg_Init(struct MovingAverageFilter* filter, uint8_t window_size);
+float32_t MovingAvg_Update(struct MovingAverageFilter* filter, float32_t input);
+</code></pre>
+    </section>
+
+    <section id="usage">
+        <h2>5. 如何编译与运行</h2>
+        <ol>
+            <li>使用 Keil MDK-ARM 打开 <code>MDK-ARM/F407FOCtest4.uvprojx</code> 工程文件。</li>
+            <li>在 <code>main.c</code> 中，根据您的硬件连接，配置 <code>M0_EncoderType</code> 和 <code>M1_EncoderType</code> 变量。
+                <pre><code class="language-c">// 例如: 两个电机都使用AS5047
+uint8_t M0_EncoderType = ENCODER_AS5047;
+uint8_t M1_EncoderType = ENCODER_AS5047;
+</code></pre>
+            </li>
+            <li>点击 "Build" (F7) 按钮编译工程。</li>
+            <li>连接好 ST-Link 调试器和目标板。</li>
+            <li>点击 "Download" (F8) 将程序烧录到STM32F407。</li>
+            <li>打开串口调试助手，波特率设置为115200，可以观察到打印的电机速度信息。</li>
+            <li>LCD屏幕上会显示系统状态。</li>
+        </ol>
+    </section>
+
+            <!-- 添加性能指标和故障排除部分 -->
+            <section id="performance">
+                <h2><i class="fas fa-chart-line"></i> 性能指标</h2>
+                
+                <div class="success-box">
+                    <h4><i class="fas fa-trophy"></i> 系统性能参数</h4>
+                    <table>
+                        <tr>
+                            <th>参数</th>
+                            <th>数值</th>
+                            <th>说明</th>
+                        </tr>
+                        <tr>
+                            <td>控制频率</td>
+                            <td>20kHz</td>
+                            <td>PWM和电流环更新频率</td>
+                        </tr>
+                        <tr>
+                            <td>编码器精度</td>
+                            <td>AS5600: 12位<br>AS5047: 14位</td>
+                            <td>角度分辨率</td>
+                        </tr>
+                        <tr>
+                            <td>电流采样精度</td>
+                            <td>12位ADC</td>
+                            <td>TP181A1放大50倍</td>
+                        </tr>
+                        <tr>
+                            <td>最大电机功率</td>
+                            <td>~100W</td>
+                            <td>取决于电源和散热</td>
+                        </tr>
+                        <tr>
+                            <td>速度响应时间</td>
+                            <td>&lt;10ms</td>
+                            <td>阶跃响应到90%</td>
+                        </tr>
+                    </table>
+                </div>
+            </section>
+
+            <section id="troubleshooting">
+                <h2><i class="fas fa-tools"></i> 故障排除</h2>
+                
+                <div class="warning-box">
+                    <h4><i class="fas fa-exclamation-triangle"></i> 常见问题及解决方案</h4>
+                </div>
+
+                <h3>电机不转或抖动</h3>
+                <ul>
+                    <li><strong>检查编码器连接</strong>：确保AS5600/AS5047与STM32的I2C/SPI连接正常</li>
+                    <li><strong>验证零点校准</strong>：重新运行`Check_Zero_Angle()`函数</li>
+                    <li><strong>检查相序</strong>：确认电机三相线序正确</li>
+                    <li><strong>PID参数调整</strong>：根据编码器类型选择合适的PID参数</li>
+                </ul>
+
+                <h3>系统启动失败</h3>
+                <ul>
+                    <li><strong>电源检查</strong>：确认12V电源供电正常，电压稳定</li>
+                    <li><strong>编码器配置</strong>：检查`M0_EncoderType`和`M1_EncoderType`配置</li>
+                    <li><strong>LCD显示</strong>：观察LCD启动画面，确认初始化正常</li>
+                </ul>
+
+                <h3>控制精度不高</h3>
+                <ul>
+                    <li><strong>滤波器调整</strong>：增大移动平均滤波器窗口</li>
+                    <li><strong>PID优化</strong>：根据负载特性调整PID参数</li>
+                    <li><strong>电流校准</strong>：重新执行ADC零点校准</li>
+                </ul>
+            </section>
+            
+        </main>
+    </div>
+
+    <button class="scroll-to-top" id="scrollToTop">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@9.1.3/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script>
+        // 平滑滚动和活动链接高亮
+        document.addEventListener('DOMContentLoaded', () => {
+            const links = document.querySelectorAll('#sidebar a[href^="#"]');
+            const sections = document.querySelectorAll('section');
+            const scrollToTopBtn = document.getElementById('scrollToTop');
+
+            // 滚动到顶部功能
+            scrollToTopBtn.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+
+            // 显示/隐藏滚动到顶部按钮
+            window.addEventListener('scroll', () => {
+                if (window.pageYOffset > 300) {
+                    scrollToTopBtn.classList.add('visible');
+                } else {
+                    scrollToTopBtn.classList.remove('visible');
+                }
+                
+                // 更新活动链接
+                changeLinkState();
+            });
+
+            function changeLinkState() {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (window.pageYOffset >= (sectionTop - 200)) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                links.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${current}`) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+
+            // 平滑滚动
+            links.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        targetSection.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // 初始状态
+            changeLinkState();
+        });
+
+        // 代码复制功能
+        document.querySelectorAll('pre code').forEach((block) => {
+            const button = document.createElement('button');
+            button.className = 'copy-button';
+            button.textContent = '复制';
+            button.style.cssText = `
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                background: #667eea;
+                color: white;
+                border: none;
+                padding: 5px 10px;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 12px;
+            `;
+            
+            block.parentNode.style.position = 'relative';
+            block.parentNode.appendChild(button);
+            
+            button.addEventListener('click', () => {
+                navigator.clipboard.writeText(block.textContent).then(() => {
+                    button.textContent = '已复制!';
+                    setTimeout(() => {
+                        button.textContent = '复制';
+                    }, 2000);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
